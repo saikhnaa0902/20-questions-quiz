@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ff9a9e">
+  <title>Чамд зориулсан 20 асуулт ✨</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #ffffff;
+      padding: 26px;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(255, 75, 114, 0.18);
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+    }
+    h2 {
+      color: #ff4b72;
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 21px;
+    }
+    .progress-wrap {
+      margin-bottom: 18px;
+      text-align: left;
+    }
+    .progress-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #ffe6ec;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff6b8b, #ff4b72);
+      transition: width 0.25s ease;
+    }
+    .question-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 2px solid #ffe0e6;
+      border-radius: 12px;
+      box-sizing: border-box;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: #ff4b72;
+      box-shadow: 0 0 0 3px rgba(255, 75, 114, 0.12);
+    }
+    button {
+      background: #ff4b72;
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      transition: transform 0.15s, background 0.2s;
+    }
+    button:hover {
+      background: #ff3360;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .btn-secondary {
+      background: #ffe0e6;
+      color: #ff4b72;
+      font-size: 14px;
+      padding: 10px 18px;
+    }
+    .btn-secondary:hover {
+      background: #ffd1da;
+    }
+    .btn-reset {
+      background: #f5f5f7;
+      color: #666;
+      font-size: 13px;
+      padding: 9px 16px;
+    }
+    .btn-reset:hover {
+      background: #eaeaf0;
+    }
+    #result {
+      display: none;
+      text-align: left;
+      background: #fff5f7;
+      padding: 16px;
+      border-radius: 16px;
+      margin-top: 10px;
+      border: 1px solid #ffe0e6;
+    }
+    #result h3 {
+      color: #ff4b72;
+      margin-top: 0;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .ans-item {
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #333;
+      word-break: break-word;
+      line-height: 1.45;
+    }
+    .hint {
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+    .status-msg {
+      text-align: center;
+      font-size: 13px;
+      color: #ff4b72;
+      min-height: 18px;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    @media (max-width: 480px) {
+      body { padding: 12px; align-items: flex-start; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <form id="quiz-form" onsubmit="event.preventDefault(); showResult();">
+      <h2>Чамайгаа илүү сайн мэдмээр байна ✨</h2>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Хариулсан байдал</span>
+          <span id="progress-text">0 / 20</span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-label="Хариулсан асуултын тоо" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <button type="submit">Дуусгах ✨</button>
+      <button type="button" class="btn-reset" onclick="resetAnswers()">Бүгдийг цэвэрлэх 🗑️</button>
+    </form>
+
+    <section id="result" aria-live="polite">
+      <h3>Хариултуудын хураангуй ✨</h3>
+      <div id="answers-list"></div>
+      <p class="hint">Энэ хэсгийг Screenshot хийгээд эсвэл хуулж аваад явуулаарай! 📸</p>
+      <button type="button" class="btn-secondary" onclick="copyAnswers()">Хариулт хуулах 📋</button>
+      <button type="button" class="btn-secondary" onclick="editAnswers()">Хариултаа засах ✏️</button>
+      <div id="status-msg" class="status-msg" role="status"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'mini_quiz_answers_20_v1';
+    const questions = [
+      { id: 'q1', prompt: '1. Чиний хамгийн дуртай амттан юу вэ? 🍫', label: '🍫 Дуртай амттан:' },
+      { id: 'q2', prompt: '2. Амралтын өдөр юу хийх хамгийн гоё вэ? 🌸', label: '🌸 Амралтын өдөр:' },
+      { id: 'q3', prompt: '3. Хамгийн дуртай өнгө чинь юу вэ? 🎨', label: '🎨 Дуртай өнгө:' },
+      { id: 'q4', prompt: '4. Хамгийн дуртай кино эсвэл дуу чинь юу вэ? 🎶', label: '🎶 Дуртай кино/дуу:' },
+      { id: 'q5', prompt: '5. Өглөө босоод хамгийн түрүүнд юу хийдэг вэ? ☀️', label: '☀️ Өглөөний зуршил:' },
+      { id: 'q6', prompt: '6. Ямар улиралд хамгийн их дуртай вэ? 🍂', label: '🍂 Дуртай улирал:' },
+      { id: 'q7', prompt: '7. Хамгийн дуртай ундаа эсвэл кофе/цай чинь? ☕', label: '☕ Дуртай ундаа:' },
+      { id: 'q8', prompt: '8. Сүүлийн үед чамайг хамгийн их баярлуулсан зүйл? 🌟', label: '🌟 Баярлуулсан зүйл:' },
+      { id: 'q9', prompt: '9. Чөлөөт цагаараа шинэ зүйл сурвал юу сурах вэ? 📚', label: '📚 Сурахыг хүссэн зүйл:' },
+      { id: 'q10', prompt: '10. Хамгийн дуртай хоол чинь юу вэ? 🍜', label: '🍜 Дуртай хоол:' },
+      { id: 'q11', prompt: '11. Бороотой өдөр юу хийх дуртай вэ? 🌧️', label: '🌧️ Бороотой өдөр:' },
+      { id: 'q12', prompt: '12. Хамгийн их тайвшруулдаг зүйл чинь юу вэ? 🌿', label: '🌿 Тайвшруулах зүйл:' },
+      { id: 'q13', prompt: '13. Дуртай ном, подкаст эсвэл влог байгаа юу? 📖', label: '📖 Дуртай ном/подкаст:' },
+      { id: 'q14', prompt: '14. Ямар амьтанд хамгийн дуртай вэ? 🐾', label: '🐾 Дуртай амьтан:' },
+      { id: 'q15', prompt: '15. Унтахын өмнө заавал хийдэг зүйл бий юу? 🌙', label: '🌙 Унтахын өмнө:' },
+      { id: 'q16', prompt: '16. Хамгийн дуртай баяр эсвэл тэмдэглэлт өдөр? 🎉', label: '🎉 Дуртай баяр:' },
+      { id: 'q17', prompt: '17. Шинэ газар очиход хамгийн түрүүнд юу хардаг вэ? 🗺️', label: '🗺️ Анзаардаг зүйл:' },
+      { id: 'q18', prompt: '18. Чамд хамгийн их эрч хүч өгдөг зүйл юу вэ? ⚡', label: '⚡ Эрч хүч өгөх зүйл:' },
+      { id: 'q19', prompt: '19. Ирээдүйд заавал очиж үзэхийг хүсдэг газар? 🏔️', label: '🏔️ Очихыг хүссэн газар:' },
+      { id: 'q20', prompt: '20. Төгсгөлд нь хэлэхийг хүссэн зүйл байгаа юу? 💌', label: '💌 Төгсгөлийн үг:' }
+    ];
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      questions.forEach(q => {
+        const group = document.createElement('div');
+        group.className = 'question-group';
+
+        const label = document.createElement('label');
+        label.setAttribute('for', q.id);
+        label.textContent = q.prompt;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = q.id;
+        input.placeholder = 'Хариултаа бичээрэй...';
+        input.autocomplete = 'off';
+        input.addEventListener('input', saveAnswers);
+
+        group.appendChild(label);
+        group.appendChild(input);
+        container.appendChild(group);
+      });
+    }
+
+    function updateProgress() {
+      const answeredCount = questions.filter(q => document.getElementById(q.id).value.trim() !== '').length;
+      const percent = (answeredCount / questions.length) * 100;
+      document.getElementById('progress-text').textContent = `${answeredCount} / ${questions.length}`;
+      document.getElementById('progress-fill').style.width = `${percent}%`;
+      document.querySelector('.progress-bar').setAttribute('aria-valuenow', String(answeredCount));
+    }
+
+    function loadSavedAnswers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+          questions.forEach(q => {
+            if (typeof saved[q.id] === 'string') {
+              document.getElementById(q.id).value = saved[q.id];
+            }
+          });
+        }
+      } catch (_) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+      updateProgress();
+    }
+
+    function saveAnswers() {
+      try {
+        const data = {};
+        questions.forEach(q => {
+          data[q.id] = document.getElementById(q.id).value;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_) {}
+      updateProgress();
+    }
+
+    function getFormattedSummary() {
+      return questions.map(q => {
+        const val = document.getElementById(q.id).value.trim() || 'Хариулаагүй';
+        return `${q.label} ${val}`;
+      }).join('\n');
+    }
+
+    function showResult() {
+      saveAnswers();
+      const listEl = document.getElementById('answers-list');
+      listEl.innerHTML = '';
+
+      questions.forEach(q => {
+        const val = document.getElementById(q.id).value.trim() || 'Хариулаагүй';
+        const item = document.createElement('div');
+        item.className = 'ans-item';
+
+        const strong = document.createElement('b');
+        strong.textContent = q.label + ' ';
+
+        const text = document.createTextNode(val);
+        item.appendChild(strong);
+        item.appendChild(text);
+        listEl.appendChild(item);
+      });
+
+      document.getElementById('status-msg').textContent = '';
+      document.getElementById('quiz-form').style.display = 'none';
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('result').querySelector('button').focus();
+    }
+
+    function editAnswers() {
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('quiz-form').style.display = 'block';
+      document.getElementById('q1').focus();
+    }
+
+    function resetAnswers() {
+      questions.forEach(q => {
+        document.getElementById(q.id).value = '';
+      });
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      updateProgress();
+    }
+
+    async function copyAnswers() {
+      const statusEl = document.getElementById('status-msg');
+      const text = getFormattedSummary();
+      try {
+        await navigator.clipboard.writeText(text);
+        statusEl.textContent = 'Хуулагдлаа!';
+      } catch (_) {
+        statusEl.textContent = 'Хуулах боломжгүй байна, screenshot хийгээрэй.';
+      }
+    }
+
+    renderQuestions();
+    loadSavedAnswers();
+  </script>
+</body>
+</html>
